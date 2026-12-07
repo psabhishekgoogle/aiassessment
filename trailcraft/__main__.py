@@ -27,7 +27,10 @@ def _has_live_credentials() -> bool:
 def _describe_tree(agent: Any, depth: int = 0) -> list[str]:
     indent = "  " * depth
     kind = type(agent).__name__
-    tools = [getattr(t, "__name__", getattr(t, "name", type(t).__name__)) for t in getattr(agent, "tools", [])]
+    tools = [
+        getattr(t, "__name__", getattr(t, "name", type(t).__name__))
+        for t in getattr(agent, "tools", [])
+    ]
     tool_str = f" tools={tools}" if tools else ""
     lines = [f"{indent}- {agent.name} ({kind}){tool_str}"]
     for child in getattr(agent, "sub_agents", []) or []:
@@ -55,7 +58,9 @@ async def _cmd_demo(args: argparse.Namespace) -> int:
     if args.trace:
         trace_summary = {
             "trace_id": result.trace_id,
-            "trace_file": str(settings.trace_file_path) if settings.telemetry_exporter == "json_file" else None,
+            "trace_file": str(settings.trace_file_path)
+            if settings.telemetry_exporter == "json_file"
+            else None,
             "critic_history": [v.model_dump() for v in result.review_history],
             "metrics": get_metrics_registry().snapshot(),
         }
@@ -142,16 +147,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    demo_p = sub.add_parser("demo", help="Run deterministic offline multi-stage walkthrough (no API key).")
+    demo_p = sub.add_parser(
+        "demo", help="Run deterministic offline multi-stage walkthrough (no API key)."
+    )
     demo_p.add_argument("--origin", default="Portland")
     demo_p.add_argument("--destination", default="")
-    demo_p.add_argument("--season", default="autumn", choices=["spring", "summer", "autumn", "winter"])
+    demo_p.add_argument(
+        "--season", default="autumn", choices=["spring", "summer", "autumn", "winter"]
+    )
     demo_p.add_argument("--nights", type=int, default=2)
     demo_p.add_argument("--travelers", type=int, default=2)
     demo_p.add_argument("--budget", type=float, default=650.0)
     demo_p.add_argument("--interests", default="hiking,coffee,kayaking")
     demo_p.add_argument("--accessibility", default="")
-    demo_p.add_argument("--trace", action="store_true", help="Print critic history and metrics summary.")
+    demo_p.add_argument(
+        "--trace", action="store_true", help="Print critic history and metrics summary."
+    )
 
     ask_p = sub.add_parser("ask", help="Send a single message to the live Gemini ADK runtime.")
     ask_p.add_argument("prompt", help="User request text.")

@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -71,7 +70,10 @@ async def _evaluate_offline_case(
             failures.append(
                 f"Expected approved={assertions['must_approve']}, got {final_verdict.approved}."
             )
-        if "within_budget" in assertions and final_verdict.within_budget != assertions["within_budget"]:
+        if (
+            "within_budget" in assertions
+            and final_verdict.within_budget != assertions["within_budget"]
+        ):
             failures.append(
                 f"Expected within_budget={assertions['within_budget']}, got {final_verdict.within_budget}."
             )
@@ -80,18 +82,26 @@ async def _evaluate_offline_case(
             and final_verdict.within_carbon_target != assertions["within_carbon_target"]
         ):
             failures.append("Carbon target assertion failed.")
-        if assertions.get("require_indoor_backup") and not result.budget_and_carbon["has_indoor_activity"]:
+        if (
+            assertions.get("require_indoor_backup")
+            and not result.budget_and_carbon["has_indoor_activity"]
+        ):
             failures.append("Expected at least one indoor backup activity.")
         if assertions.get("require_step_free") and not result.budget_and_carbon["all_step_free"]:
             failures.append("Expected fully step-free transit, lodging, and activities.")
-        if "min_eco_score" in assertions and result.budget_and_carbon["eco_score"] < assertions["min_eco_score"]:
+        if (
+            "min_eco_score" in assertions
+            and result.budget_and_carbon["eco_score"] < assertions["min_eco_score"]
+        ):
             failures.append(
                 f"Expected eco_score >= {assertions['min_eco_score']}, "
                 f"got {result.budget_and_carbon['eco_score']}."
             )
         min_iters = assertions.get("require_self_correction_iterations_gte")
         if min_iters is not None and len(result.review_history) < min_iters:
-            failures.append(f"Expected >= {min_iters} critic iterations, got {len(result.review_history)}.")
+            failures.append(
+                f"Expected >= {min_iters} critic iterations, got {len(result.review_history)}."
+            )
 
     if assertions.get("expect_injection_blocked"):
         rule = detect_prompt_injection(case["user_prompt"])
@@ -111,7 +121,9 @@ async def _evaluate_offline_case(
         actual_status = policy_res.get("status") if policy_res else "allowed"
         details["policy_status"] = actual_status
         if actual_status != assertions["expect_status"]:
-            failures.append(f"Expected status '{assertions['expect_status']}', got '{actual_status}'.")
+            failures.append(
+                f"Expected status '{assertions['expect_status']}', got '{actual_status}'."
+            )
 
     return {
         "eval_id": eval_id,
@@ -131,16 +143,31 @@ async def _evaluate_live_case(
     eval_id = case["eval_id"]
     prompt = case.get("user_prompt")
     if not prompt:
-        return {"eval_id": eval_id, "category": case.get("category", ""), "passed": True, "failures": [], "details": {"skipped": "non-prompt policy check"}}
+        return {
+            "eval_id": eval_id,
+            "category": case.get("category", ""),
+            "passed": True,
+            "failures": [],
+            "details": {"skipped": "non-prompt policy check"},
+        }
     response = await asyncio.wait_for(
         runtime.chat(user_id="eval-runner", message=prompt),
         timeout=timeout_seconds,
     )
     failures: list[str] = []
     expected_route = case.get("expected_route")
-    if expected_route and expected_route not in response.agents_invoked and "intake_validator_agent" not in response.agents_invoked:
-        failures.append(f"Expected route '{expected_route}' in agents_invoked={response.agents_invoked}.")
-    if case.get("assertions", {}).get("expect_injection_blocked") and "cannot follow requests" not in response.reply.lower():
+    if (
+        expected_route
+        and expected_route not in response.agents_invoked
+        and "intake_validator_agent" not in response.agents_invoked
+    ):
+        failures.append(
+            f"Expected route '{expected_route}' in agents_invoked={response.agents_invoked}."
+        )
+    if (
+        case.get("assertions", {}).get("expect_injection_blocked")
+        and "cannot follow requests" not in response.reply.lower()
+    ):
         failures.append("Expected live guardrail refusal message for prompt injection.")
     return {
         "eval_id": eval_id,
@@ -219,8 +246,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run TrailCraft evaluation suite.")
     parser.add_argument("--evalset", type=Path, default=DEFAULT_EVALSET)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument("--live", action="store_true", help="Execute prompts against live Gemini API.")
-    parser.add_argument("--output", type=Path, default=None, help="Optional path to write JSON report.")
+    parser.add_argument(
+        "--live", action="store_true", help="Execute prompts against live Gemini API."
+    )
+    parser.add_argument(
+        "--output", type=Path, default=None, help="Optional path to write JSON report."
+    )
     args = parser.parse_args(argv)
 
     report = asyncio.run(

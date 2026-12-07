@@ -53,7 +53,9 @@ def search_destinations(
         and `source_ids`.
     """
     if not origin_city.strip():
-        return err(error_code="INVALID_ORIGIN", message="origin_city must be a non-empty city name.")
+        return err(
+            error_code="INVALID_ORIGIN", message="origin_city must be a non-empty city name."
+        )
     bounded_limit = max(1, min(limit, len(DESTINATIONS)))
     bounded_hours = max(1.0, min(float(max_transit_hours), 24.0))
     wanted_tags = set(normalize_tags(interests))
@@ -185,14 +187,22 @@ def compare_transit_options(
         enriched.append(
             {
                 **route,
-                "group_round_trip_fare_usd": round(route["round_trip_fare_per_traveler_usd"] * travelers, 2),
+                "group_round_trip_fare_usd": round(
+                    route["round_trip_fare_per_traveler_usd"] * travelers, 2
+                ),
                 "group_round_trip_co2_kg": round(co2_pp * travelers, 1),
                 "co2_savings_vs_flight_pct": max(0.0, savings_pct),
             }
         )
 
     if prefer_low_carbon:
-        enriched.sort(key=lambda r: (not r["is_low_carbon"], r["round_trip_co2_kg_per_traveler"], r["one_way_hours"]))
+        enriched.sort(
+            key=lambda r: (
+                not r["is_low_carbon"],
+                r["round_trip_co2_kg_per_traveler"],
+                r["one_way_hours"],
+            )
+        )
     else:
         enriched.sort(key=lambda r: (r["one_way_hours"], r["round_trip_fare_per_traveler_usd"]))
 

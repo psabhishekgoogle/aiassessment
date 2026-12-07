@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
 from trailcraft.config import Settings, reset_settings_cache
 from trailcraft.observability.metrics import MetricsRegistry, get_metrics_registry
 from trailcraft.storage.trip_store import SqliteTripStore
@@ -31,7 +30,9 @@ class FakeToolContext:
     function_call_id: str = "fc-001"
     state: dict[str, Any] = field(default_factory=dict)
     actions: FakeActions = field(default_factory=FakeActions)
-    saved_artifacts: dict[str, list[tuple[Any, dict[str, Any] | None]]] = field(default_factory=dict)
+    saved_artifacts: dict[str, list[tuple[Any, dict[str, Any] | None]]] = field(
+        default_factory=dict
+    )
 
     async def save_artifact(
         self,

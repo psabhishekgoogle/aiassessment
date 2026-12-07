@@ -197,7 +197,9 @@ class ObservabilityAndGuardrailPlugin(BasePlugin):
             last_user_text = _extract_last_user_text(llm_request)
             matched_rule = detect_prompt_injection(last_user_text)
             if matched_rule is not None:
-                self._metrics.inc("guardrail.injection_blocked.total", labels={"rule": matched_rule})
+                self._metrics.inc(
+                    "guardrail.injection_blocked.total", labels={"rule": matched_rule}
+                )
                 logger.warning(
                     "prompt_injection_blocked",
                     extra={"agent_name": agent_name, "rule": matched_rule},
@@ -308,7 +310,9 @@ class ObservabilityAndGuardrailPlugin(BasePlugin):
 
         call_token = str(tool_context.function_call_id or id(tool_args))
         state_key = f"temp:tool_span:{tool_context.agent_name}:{tool.name}:{call_token}"
-        key = f"tool:{tool_context.invocation_id}:{tool_context.agent_name}:{tool.name}:{call_token}"
+        key = (
+            f"tool:{tool_context.invocation_id}:{tool_context.agent_name}:{tool.name}:{call_token}"
+        )
         tool_context.state[state_key] = key
         self._start_span(
             key,

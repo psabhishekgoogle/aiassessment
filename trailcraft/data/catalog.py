@@ -460,34 +460,134 @@ ACTIVITIES: list[dict[str, Any]] = [
 
 SEASONAL_WEATHER: dict[str, dict[str, dict[str, Any]]] = {
     "cedar-bay": {
-        "spring": {"temp_c_range": [9, 16], "rain_chance_pct": 55, "condition": "passing coastal showers", "daylight_hours": 13.0},
-        "summer": {"temp_c_range": [14, 22], "rain_chance_pct": 18, "condition": "bright breezy afternoon", "daylight_hours": 15.2},
-        "autumn": {"temp_c_range": [10, 17], "rain_chance_pct": 45, "condition": "crisp mist with sunny breaks", "daylight_hours": 10.8},
-        "winter": {"temp_c_range": [5, 11], "rain_chance_pct": 75, "condition": "steady rain and ocean swell", "daylight_hours": 8.8},
+        "spring": {
+            "temp_c_range": [9, 16],
+            "rain_chance_pct": 55,
+            "condition": "passing coastal showers",
+            "daylight_hours": 13.0,
+        },
+        "summer": {
+            "temp_c_range": [14, 22],
+            "rain_chance_pct": 18,
+            "condition": "bright breezy afternoon",
+            "daylight_hours": 15.2,
+        },
+        "autumn": {
+            "temp_c_range": [10, 17],
+            "rain_chance_pct": 45,
+            "condition": "crisp mist with sunny breaks",
+            "daylight_hours": 10.8,
+        },
+        "winter": {
+            "temp_c_range": [5, 11],
+            "rain_chance_pct": 75,
+            "condition": "steady rain and ocean swell",
+            "daylight_hours": 8.8,
+        },
     },
     "riverbend": {
-        "spring": {"temp_c_range": [10, 19], "rain_chance_pct": 35, "condition": "mild valley blooms", "daylight_hours": 13.1},
-        "summer": {"temp_c_range": [16, 28], "rain_chance_pct": 10, "condition": "warm sunny skies", "daylight_hours": 15.1},
-        "autumn": {"temp_c_range": [9, 18], "rain_chance_pct": 25, "condition": "golden foliage and clear air", "daylight_hours": 10.9},
-        "winter": {"temp_c_range": [2, 9], "rain_chance_pct": 60, "condition": "cool overcast drizzle", "daylight_hours": 8.9},
+        "spring": {
+            "temp_c_range": [10, 19],
+            "rain_chance_pct": 35,
+            "condition": "mild valley blooms",
+            "daylight_hours": 13.1,
+        },
+        "summer": {
+            "temp_c_range": [16, 28],
+            "rain_chance_pct": 10,
+            "condition": "warm sunny skies",
+            "daylight_hours": 15.1,
+        },
+        "autumn": {
+            "temp_c_range": [9, 18],
+            "rain_chance_pct": 25,
+            "condition": "golden foliage and clear air",
+            "daylight_hours": 10.9,
+        },
+        "winter": {
+            "temp_c_range": [2, 9],
+            "rain_chance_pct": 60,
+            "condition": "cool overcast drizzle",
+            "daylight_hours": 8.9,
+        },
     },
     "pinecrest": {
-        "spring": {"temp_c_range": [3, 13], "rain_chance_pct": 40, "condition": "muddy lower trails, crisp sun", "daylight_hours": 12.9},
-        "summer": {"temp_c_range": [10, 23], "rain_chance_pct": 20, "condition": "clear alpine mornings", "daylight_hours": 14.8},
-        "autumn": {"temp_c_range": [2, 14], "rain_chance_pct": 30, "condition": "brisk ridges and clear stars", "daylight_hours": 11.0},
-        "winter": {"temp_c_range": [-7, 2], "rain_chance_pct": 65, "condition": "snowpack and icy roads", "daylight_hours": 9.1},
+        "spring": {
+            "temp_c_range": [3, 13],
+            "rain_chance_pct": 40,
+            "condition": "muddy lower trails, crisp sun",
+            "daylight_hours": 12.9,
+        },
+        "summer": {
+            "temp_c_range": [10, 23],
+            "rain_chance_pct": 20,
+            "condition": "clear alpine mornings",
+            "daylight_hours": 14.8,
+        },
+        "autumn": {
+            "temp_c_range": [2, 14],
+            "rain_chance_pct": 30,
+            "condition": "brisk ridges and clear stars",
+            "daylight_hours": 11.0,
+        },
+        "winter": {
+            "temp_c_range": [-7, 2],
+            "rain_chance_pct": 65,
+            "condition": "snowpack and icy roads",
+            "daylight_hours": 9.1,
+        },
     },
     "sunmeadow": {
-        "spring": {"temp_c_range": [9, 16], "rain_chance_pct": 40, "condition": "mild marine haze", "daylight_hours": 13.2},
-        "summer": {"temp_c_range": [14, 24], "rain_chance_pct": 12, "condition": "calm water and warm sun", "daylight_hours": 15.6},
-        "autumn": {"temp_c_range": [9, 16], "rain_chance_pct": 48, "condition": "cool breeze with light showers", "daylight_hours": 10.6},
-        "winter": {"temp_c_range": [4, 10], "rain_chance_pct": 70, "condition": "blustery showers", "daylight_hours": 8.5},
+        "spring": {
+            "temp_c_range": [9, 16],
+            "rain_chance_pct": 40,
+            "condition": "mild marine haze",
+            "daylight_hours": 13.2,
+        },
+        "summer": {
+            "temp_c_range": [14, 24],
+            "rain_chance_pct": 12,
+            "condition": "calm water and warm sun",
+            "daylight_hours": 15.6,
+        },
+        "autumn": {
+            "temp_c_range": [9, 16],
+            "rain_chance_pct": 48,
+            "condition": "cool breeze with light showers",
+            "daylight_hours": 10.6,
+        },
+        "winter": {
+            "temp_c_range": [4, 10],
+            "rain_chance_pct": 70,
+            "condition": "blustery showers",
+            "daylight_hours": 8.5,
+        },
     },
     "oakhollow": {
-        "spring": {"temp_c_range": [9, 18], "rain_chance_pct": 38, "condition": "fresh air and light drizzle", "daylight_hours": 13.0},
-        "summer": {"temp_c_range": [16, 27], "rain_chance_pct": 22, "condition": "warm sunny evenings", "daylight_hours": 14.9},
-        "autumn": {"temp_c_range": [8, 17], "rain_chance_pct": 28, "condition": "crisp orchard sunshine", "daylight_hours": 10.9},
-        "winter": {"temp_c_range": [0, 7], "rain_chance_pct": 50, "condition": "chilly skies, occasional sleet", "daylight_hours": 9.0},
+        "spring": {
+            "temp_c_range": [9, 18],
+            "rain_chance_pct": 38,
+            "condition": "fresh air and light drizzle",
+            "daylight_hours": 13.0,
+        },
+        "summer": {
+            "temp_c_range": [16, 27],
+            "rain_chance_pct": 22,
+            "condition": "warm sunny evenings",
+            "daylight_hours": 14.9,
+        },
+        "autumn": {
+            "temp_c_range": [8, 17],
+            "rain_chance_pct": 28,
+            "condition": "crisp orchard sunshine",
+            "daylight_hours": 10.9,
+        },
+        "winter": {
+            "temp_c_range": [0, 7],
+            "rain_chance_pct": 50,
+            "condition": "chilly skies, occasional sleet",
+            "daylight_hours": 9.0,
+        },
     },
 }
 
@@ -518,7 +618,9 @@ def build_transit_routes(origin_city: str, destination_id: str) -> list[dict[str
                 distance_km=distance_km,
                 one_way_hours=round(distance_km / 62.0 + 0.5, 1),
                 round_trip_fare_usd=round(24.0 + distance_km * 0.17, 2),
-                co2_kg_per_traveler=round(round_trip_km * EMISSION_FACTORS_KG_PER_PKM["ferry_rail"], 1),
+                co2_kg_per_traveler=round(
+                    round_trip_km * EMISSION_FACTORS_KG_PER_PKM["ferry_rail"], 1
+                ),
                 step_free=True,
                 frequency="Every 2 hours",
                 exact_fixture=exact,
@@ -548,7 +650,9 @@ def build_transit_routes(origin_city: str, destination_id: str) -> list[dict[str
                 distance_km=distance_km,
                 one_way_hours=round(distance_km / 72.0 + 0.35, 1),
                 round_trip_fare_usd=round(14.0 + distance_km * 0.12, 2),
-                co2_kg_per_traveler=round(round_trip_km * EMISSION_FACTORS_KG_PER_PKM["electric_bus"], 1),
+                co2_kg_per_traveler=round(
+                    round_trip_km * EMISSION_FACTORS_KG_PER_PKM["electric_bus"], 1
+                ),
                 step_free=True,
                 frequency="4 departures daily",
                 exact_fixture=exact,
@@ -564,7 +668,9 @@ def build_transit_routes(origin_city: str, destination_id: str) -> list[dict[str
                 distance_km=distance_km,
                 one_way_hours=round(distance_km / 82.0 + 0.2, 1),
                 round_trip_fare_usd=round(48.0 + distance_km * 0.22, 2),
-                co2_kg_per_traveler=round(round_trip_km * EMISSION_FACTORS_KG_PER_PKM["ev_carshare"], 1),
+                co2_kg_per_traveler=round(
+                    round_trip_km * EMISSION_FACTORS_KG_PER_PKM["ev_carshare"], 1
+                ),
                 step_free=False,
                 frequency="On-demand pickup",
                 exact_fixture=exact,
@@ -580,7 +686,9 @@ def build_transit_routes(origin_city: str, destination_id: str) -> list[dict[str
                 distance_km=distance_km,
                 one_way_hours=round(distance_km / 640.0 + 2.1, 1),
                 round_trip_fare_usd=round(145.0 + distance_km * 0.16, 2),
-                co2_kg_per_traveler=round(round_trip_km * EMISSION_FACTORS_KG_PER_PKM["regional_flight"], 1),
+                co2_kg_per_traveler=round(
+                    round_trip_km * EMISSION_FACTORS_KG_PER_PKM["regional_flight"], 1
+                ),
                 step_free=True,
                 frequency="2 departures daily",
                 exact_fixture=exact,

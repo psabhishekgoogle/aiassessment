@@ -6,37 +6,37 @@ import contextvars
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from opentelemetry import trace
 
 from trailcraft.observability.guardrails import redact_pii, sanitize_mapping
 
-_log_context: contextvars.ContextVar[dict[str, str]] = contextvars.ContextVar(
-    "trailcraft_log_context", default={}
+_log_context: contextvars.ContextVar[dict[str, str] | None] = contextvars.ContextVar(
+    "trailcraft_log_context", default=None
 )
 
 _STANDARD_RECORD_ATTRS = frozenset(logging.makeLogRecord({}).__dict__.keys())
 
 
-def bind_log_context(**fields: str | None) -> contextvars.Token[dict[str, str]]:
+def bind_log_context(**fields: str | None) -> contextvars.Token[dict[str, str] | None]:
     """Bind request/session/agent metadata into the current async execution context."""
-    current = dict(_log_context.get())
+    current = dict(_log_context.get() or {})
     for key, value in fields.items():
         if value is not None:
             current[key] = value
     return _log_context.set(current)
 
 
-def reset_log_context(token: contextvars.Token[dict[str, str]]) -> None:
+def reset_log_context(token: contextvars.Token[dict[str, str] | None]) -> None:
     """Restore previous contextvar log correlation bindings."""
     _log_context.reset(token)
 
 
 def get_log_context() -> dict[str, str]:
     """Return active correlation context bindings."""
-    return dict(_log_context.get())
+    return dict(_log_context.get() or {})
 
 
 class JsonFormatter(logging.Formatter):
@@ -45,12 +45,12 @@ class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         message, _ = redact_pii(record.getMessage())
         payload: dict[str, Any] = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "message": message,
         }
-        payload.update(_log_context.get())
+        payload.update(_log_context.get() or {})
 
         span = trace.get_current_span()
         span_ctx = span.get_span_context() if span is not None else None
@@ -73,10 +73,10 @@ class RedactingTextFormatter(logging.Formatter):
     """Readable single-line local log formatter that still scrubs PII."""
 
     def format(self, record: logging.LogRecord) -> str:
-        ctx = _log_context.get()
+        ctx = _log_context.get() or {}
         trace_id = ctx.get("trace_id", "-")
         message, _ = redact_pii(record.getMessage())
-        return f"{datetime.now(timezone.utc).strftime('%H:%M:%S')} [{record.levelname}] trace={trace_id} {record.name}: {message}"
+        return f"{datetime.now(UTC).strftime('%H:%M:%S')} [{record.levelname}] trace={trace_id} {record.name}: {message}"
 
 
 def configure_logging(*, level: str = "INFO", log_format: str = "json") -> None:

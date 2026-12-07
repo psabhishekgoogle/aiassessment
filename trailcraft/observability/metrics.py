@@ -15,7 +15,9 @@ class MetricsRegistry:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._counters: dict[tuple[str, tuple[tuple[str, str], ...]], float] = defaultdict(float)
-        self._latencies: dict[tuple[str, tuple[tuple[str, str], ...]], list[float]] = defaultdict(list)
+        self._latencies: dict[tuple[str, tuple[tuple[str, str], ...]], list[float]] = defaultdict(
+            list
+        )
         meter = otel_metrics.get_meter("trailcraft.metrics", "0.1.0")
         self._otel_counters: dict[str, Any] = {}
         self._otel_histograms: dict[str, Any] = {}
@@ -33,7 +35,9 @@ class MetricsRegistry:
                 self._otel_counters[name] = counter
         counter.add(value, attributes=label_map)
 
-    def observe_ms(self, name: str, duration_ms: float, labels: dict[str, str] | None = None) -> None:
+    def observe_ms(
+        self, name: str, duration_ms: float, labels: dict[str, str] | None = None
+    ) -> None:
         """Record a duration sample in milliseconds."""
         bounded = max(0.0, float(duration_ms))
         label_map = {k: str(v) for k, v in (labels or {}).items()}
@@ -53,7 +57,8 @@ class MetricsRegistry:
         """Return a JSON-serializable summary of all recorded counters and latencies."""
         with self._lock:
             counters_out: dict[str, float] = {
-                _format_key(name, labels): round(val, 3) for (name, labels), val in sorted(self._counters.items())
+                _format_key(name, labels): round(val, 3)
+                for (name, labels), val in sorted(self._counters.items())
             }
             latencies_out: dict[str, dict[str, float | int]] = {}
             for (name, labels), samples in sorted(self._latencies.items()):

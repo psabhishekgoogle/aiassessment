@@ -269,7 +269,9 @@ async def run_offline_demo(
 
         # Candidate combinations ordered from richer comfort option down to thriftier eco option
         # so the critic loop genuinely demonstrates self-correction when the first draft is over budget.
-        candidate_combos: list[tuple[dict[str, Any], dict[str, Any], str, list[dict[str, Any]]]] = []
+        candidate_combos: list[
+            tuple[dict[str, Any], dict[str, Any], str, list[dict[str, Any]]]
+        ] = []
         ordered_stays = list(reversed(lodgings))
         for stay in ordered_stays:
             for tier in ("moderate", "shoestring"):
@@ -298,7 +300,10 @@ async def run_offline_demo(
                 combo_idx = (
                     0
                     if iteration == 1
-                    else min(len(candidate_combos) - 1, iteration * max(1, len(candidate_combos) // cfg.max_critic_iterations))
+                    else min(
+                        len(candidate_combos) - 1,
+                        iteration * max(1, len(candidate_combos) // cfg.max_critic_iterations),
+                    )
                 )
                 if iteration == cfg.max_critic_iterations:
                     # On the final pass, choose the highest-eco compliant option if one exists
@@ -321,7 +326,9 @@ async def run_offline_demo(
                     else:
                         chosen_route, chosen_stay, _chosen_tier, chosen_acts = candidate_combos[-1]
                 else:
-                    chosen_route, chosen_stay, _chosen_tier, chosen_acts = candidate_combos[combo_idx]
+                    chosen_route, chosen_stay, _chosen_tier, chosen_acts = candidate_combos[
+                        combo_idx
+                    ]
 
                 calc = calculate_trip_budget_and_carbon(
                     origin_city=brief.origin_city,
@@ -342,7 +349,9 @@ async def run_offline_demo(
                 if not budget_data["within_budget"]:
                     over = abs(budget_data["budget_headroom_usd"])
                     blocking.append(f"Total cost exceeds budget by ${over:.2f}.")
-                    suggestions.append("Switch to a lower-rate certified inn, electric bus, or shoestring meal tier.")
+                    suggestions.append(
+                        "Switch to a lower-rate certified inn, electric bus, or shoestring meal tier."
+                    )
                 if brief.prefer_low_carbon and not budget_data["within_carbon_target"]:
                     blocking.append("Per-traveler CO2e exceeds target ceiling.")
                     suggestions.append("Choose rail or electric_bus to lower transport emissions.")
@@ -362,12 +371,16 @@ async def run_offline_demo(
                     within_transit_limit=transit_ok,
                     accessibility_checked=access_ok,
                     weather_adapted=weather_ok,
-                    score=int(budget_data["eco_score"]) if not blocking else max(40, int(budget_data["eco_score"]) - 25),
+                    score=int(budget_data["eco_score"])
+                    if not blocking
+                    else max(40, int(budget_data["eco_score"]) - 25),
                     blocking_issues=blocking,
                     suggestions=suggestions,
                 )
                 review_history.append(verdict)
-                metrics.inc("critic.review.decisions", labels={"approved": str(verdict.approved).lower()})
+                metrics.inc(
+                    "critic.review.decisions", labels={"approved": str(verdict.approved).lower()}
+                )
                 if verdict.approved:
                     break
 
@@ -402,9 +415,7 @@ async def run_offline_demo(
             f"- **Eco-Score:** {budget_data['eco_score']}/100 | "
             f"**Critic Iterations:** {len(review_history)} (Approved: {review_history[-1].approved})\n\n"
             f"## Planned Activities\n{items_md}\n\n"
-            "## Packing Checklist\n"
-            + "\n".join(f"- {item}" for item in packing)
-            + "\n"
+            "## Packing Checklist\n" + "\n".join(f"- {item}" for item in packing) + "\n"
         )
 
         artifact_dir = cfg.artifacts_dir

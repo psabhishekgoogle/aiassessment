@@ -55,7 +55,9 @@ def build_agent_card(settings: Settings) -> dict[str, Any]:
                 "name": "Manage Saved Itineraries",
                 "description": "List, inspect, confirmation-save, or confirmation-delete stored synthetic trips.",
                 "tags": ["storage", "artifacts", "hitl"],
-                "examples": ["Show my saved trips and load the latest Cedar Bay itinerary artifact."],
+                "examples": [
+                    "Show my saved trips and load the latest Cedar Bay itinerary artifact."
+                ],
             },
         ],
     }

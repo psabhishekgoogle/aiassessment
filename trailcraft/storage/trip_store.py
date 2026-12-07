@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +56,7 @@ class SqliteTripStore:
 
     def upsert(self, payload: dict[str, Any]) -> tuple[SavedTripRecord, bool]:
         """Insert or update a saved trip idempotently. Returns `(record, created)`."""
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         existing = self.get(user_id=payload["user_id"], trip_id=payload["trip_id"])
         created = existing is None
         record = SavedTripRecord(

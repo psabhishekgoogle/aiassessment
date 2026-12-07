@@ -40,9 +40,7 @@ def _compact_json(value: Any, max_chars: int = 2400) -> str:
 
 def _format_user_profile(ctx: ReadonlyContext) -> str:
     profile = {
-        key.removeprefix("user:"): ctx.state[key]
-        for key in USER_PREF_KEYS
-        if key in ctx.state
+        key.removeprefix("user:"): ctx.state[key] for key in USER_PREF_KEYS if key in ctx.state
     }
     return _compact_json(profile or {"note": "No saved user preferences yet."}, max_chars=800)
 
@@ -148,7 +146,7 @@ Prior critic feedback to resolve (if any):
 {_compact_json(feedback, max_chars=900)}
 
 Mandatory steps:
-1. Select the single best destination, ONE transit route (`mode`), ONE lodging (`stay-...`), and 2-4 matched activities (`act-...`).
+1. Choose the single best destination, ONE transit route (`mode`), ONE lodging (`stay-...`), and 2-4 matched activities (`act-...`).
 2. If rain_chance_pct >= 45, include at least one indoor backup activity.
 3. If accessibility/step-free needs are requested, ONLY pick step-free transit, lodging, and activities.
 4. ALWAYS call `calculate_trip_budget_and_carbon` with exact catalog IDs to get deterministic cost, carbon, and eco-score figures. Never calculate totals by hand.

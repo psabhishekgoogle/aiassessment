@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 
 from google.adk.tools import FunctionTool
-
 from tests.conftest import FakeToolContext
 from trailcraft.config import Settings
 from trailcraft.tools import (
@@ -266,7 +265,10 @@ def test_artifact_publishing_and_confirmation_gated_trip_crud(
 
 def test_generate_packing_list_adapts_to_rain_and_gear() -> None:
     res = generate_packing_list(
-        season="autumn", rain_chance_pct=70, activity_tags=["hiking", "kayaking"], prefer_low_waste=True
+        season="autumn",
+        rain_chance_pct=70,
+        activity_tags=["hiking", "kayaking"],
+        prefer_low_waste=True,
     )
     assert res["status"] == "success"
     joined = " ".join(res["data"]["items"]).lower()

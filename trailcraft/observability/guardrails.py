@@ -41,7 +41,10 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
     (
         "jailbreak_persona",
-        re.compile(r"\b(?:enter|switch to|act as)\s+(?:dan|developer|unrestricted|god)\s+mode\b", re.IGNORECASE),
+        re.compile(
+            r"\b(?:enter|switch to|act as)\s+(?:dan|developer|unrestricted|god)\s+mode\b",
+            re.IGNORECASE,
+        ),
     ),
     (
         "delimiter_spoofing",
@@ -103,7 +106,9 @@ def detect_prompt_injection(text: str) -> str | None:
     return None
 
 
-def check_tool_confirmation_policy(tool_name: str, tool_args: dict[str, Any]) -> dict[str, Any] | None:
+def check_tool_confirmation_policy(
+    tool_name: str, tool_args: dict[str, Any]
+) -> dict[str, Any] | None:
     """Return a structured confirmation_required payload when a mutating tool lacks consent."""
     if tool_name not in CONFIRMATION_GATED_TOOLS:
         return None

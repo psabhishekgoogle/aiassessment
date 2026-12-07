@@ -81,7 +81,9 @@ def configure_telemetry(settings: Settings) -> trace.Tracer:
         provider = TracerProvider(resource=resource)
 
         if exporter_mode == "json_file":
-            provider.add_span_processor(SimpleSpanProcessor(JsonFileSpanExporter(settings.trace_file_path)))
+            provider.add_span_processor(
+                SimpleSpanProcessor(JsonFileSpanExporter(settings.trace_file_path))
+            )
         elif exporter_mode == "console":
             provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
         elif exporter_mode == "otlp":

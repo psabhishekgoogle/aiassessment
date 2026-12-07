@@ -5,7 +5,6 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 from google.adk.models.llm_response import LlmResponse
 from google.genai import types
-
 from tests.test_agent_and_runtime import StubEchoLlm
 from trailcraft.api import create_fastapi_app
 from trailcraft.config import Settings
@@ -51,7 +50,11 @@ def test_chat_stream_demo_sessions_trips_and_a2a(isolated_settings: Settings) ->
     with _build_test_client(isolated_settings) as client:
         chat_res = client.post(
             "/v1/chat",
-            json={"user_id": "api-user", "session_id": "sess-api-1", "message": "Hello TrailCraft!"},
+            json={
+                "user_id": "api-user",
+                "session_id": "sess-api-1",
+                "message": "Hello TrailCraft!",
+            },
         )
         assert chat_res.status_code == 200
         chat_body = chat_res.json()
@@ -76,7 +79,13 @@ def test_chat_stream_demo_sessions_trips_and_a2a(isolated_settings: Settings) ->
 
         demo_res = client.post(
             "/v1/demo/plan",
-            json={"origin_city": "Seattle", "season": "summer", "nights": 2, "travelers": 2, "max_budget_usd": 800},
+            json={
+                "origin_city": "Seattle",
+                "season": "summer",
+                "nights": 2,
+                "travelers": 2,
+                "max_budget_usd": 800,
+            },
         )
         assert demo_res.status_code == 200
         assert demo_res.json()["budget_and_carbon"]["within_budget"] is True
@@ -87,11 +96,18 @@ def test_chat_stream_demo_sessions_trips_and_a2a(isolated_settings: Settings) ->
                 "jsonrpc": "2.0",
                 "id": "req-1",
                 "method": "message/send",
-                "params": {"message": {"role": "user", "parts": [{"kind": "text", "text": "Hello via A2A"}]}},
+                "params": {
+                    "message": {
+                        "role": "user",
+                        "parts": [{"kind": "text", "text": "Hello via A2A"}],
+                    }
+                },
             },
         )
         assert a2a_ok.status_code == 200
         assert a2a_ok.json()["result"]["status"]["state"] == "completed"
 
-        a2a_bad = client.post("/a2a", json={"jsonrpc": "2.0", "id": "req-2", "method": "unknown/op"})
+        a2a_bad = client.post(
+            "/a2a", json={"jsonrpc": "2.0", "id": "req-2", "method": "unknown/op"}
+        )
         assert a2a_bad.json()["error"]["code"] == -32601

@@ -43,13 +43,21 @@ class Settings(BaseSettings):
     max_critic_iterations: int = Field(default=3, ge=1, le=6)
 
     # Storage backends
-    data_dir: Path = Field(default=Path(".runtime"), description="Directory for local SQLite/files.")
+    data_dir: Path = Field(
+        default=Path(".runtime"), description="Directory for local SQLite/files."
+    )
     session_backend: Literal["sqlite", "memory", "database", "vertex"] = "sqlite"
     memory_backend: Literal["sqlite", "memory", "vertex"] = "sqlite"
     artifact_backend: Literal["file", "memory", "gcs"] = "file"
-    database_url: str | None = Field(default=None, description="Async SQLAlchemy DSN for database mode.")
-    artifact_bucket: str | None = Field(default=None, description="GCS bucket for artifact storage.")
-    agent_engine_id: str | None = Field(default=None, description="Vertex AI Agent Engine resource ID.")
+    database_url: str | None = Field(
+        default=None, description="Async SQLAlchemy DSN for database mode."
+    )
+    artifact_bucket: str | None = Field(
+        default=None, description="GCS bucket for artifact storage."
+    )
+    agent_engine_id: str | None = Field(
+        default=None, description="Vertex AI Agent Engine resource ID."
+    )
     memory_ttl_days: int = Field(default=90, ge=1, le=3650)
 
     # Sliding-window & token-threshold ADK event compaction

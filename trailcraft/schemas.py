@@ -6,7 +6,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-
 Season = Literal["spring", "summer", "autumn", "winter"]
 Pace = Literal["relaxed", "balanced", "active"]
 TransitMode = Literal["rail", "electric_bus", "ev_carshare", "ferry_rail", "regional_flight"]
@@ -123,8 +122,12 @@ class ToolEnvelope(BaseModel):
 class ChatRequest(BaseModel):
     """Inbound HTTP chat payload."""
 
-    user_id: str = Field(default="demo-user", min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9._-]+$")
-    session_id: str | None = Field(default=None, min_length=1, max_length=96, pattern=r"^[a-zA-Z0-9._-]+$")
+    user_id: str = Field(
+        default="demo-user", min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9._-]+$"
+    )
+    session_id: str | None = Field(
+        default=None, min_length=1, max_length=96, pattern=r"^[a-zA-Z0-9._-]+$"
+    )
     message: str = Field(..., min_length=1, max_length=4000)
 
     @field_validator("message")

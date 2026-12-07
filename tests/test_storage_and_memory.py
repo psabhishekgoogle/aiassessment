@@ -13,7 +13,6 @@ from google.adk.memory.memory_entry import MemoryEntry
 from google.adk.sessions import InMemorySessionService
 from google.adk.sessions.session import Session
 from google.genai import types
-
 from trailcraft.config import Settings
 from trailcraft.storage.factories import build_storage_bundle
 from trailcraft.storage.memory_service import SqliteMemoryService
@@ -42,7 +41,9 @@ def test_sqlite_memory_service_dedup_pii_redaction_and_user_isolation(tmp_path: 
                 author="trailcraft_concierge",
                 content=types.Content(
                     role="model",
-                    parts=[types.Part.from_text(text="Noted your preference for quiet roastery cafes.")],
+                    parts=[
+                        types.Part.from_text(text="Noted your preference for quiet roastery cafes.")
+                    ],
                 ),
             ),
         ],
@@ -51,7 +52,9 @@ def test_sqlite_memory_service_dedup_pii_redaction_and_user_isolation(tmp_path: 
     asyncio.run(svc.add_session_to_memory(session))
     asyncio.run(svc.add_session_to_memory(session))
 
-    alice_hits = asyncio.run(svc.search_memory(app_name="trailcraft", user_id="alice", query="kayaking Cedar Bay"))
+    alice_hits = asyncio.run(
+        svc.search_memory(app_name="trailcraft", user_id="alice", query="kayaking Cedar Bay")
+    )
     assert len(alice_hits.memories) == 1
     text = alice_hits.memories[0].content.parts[0].text or ""
     assert "Cedar Bay" in text
@@ -59,7 +62,9 @@ def test_sqlite_memory_service_dedup_pii_redaction_and_user_isolation(tmp_path: 
     assert "[REDACTED_EMAIL]" in text
 
     # Different user must never see Alice's memories.
-    bob_hits = asyncio.run(svc.search_memory(app_name="trailcraft", user_id="bob", query="kayaking Cedar Bay"))
+    bob_hits = asyncio.run(
+        svc.search_memory(app_name="trailcraft", user_id="bob", query="kayaking Cedar Bay")
+    )
     assert bob_hits.memories == []
 
 
@@ -73,7 +78,9 @@ def test_sqlite_memory_service_add_memory_and_expiry(tmp_path: Path) -> None:
         ),
     )
     asyncio.run(svc.add_memory(app_name="trailcraft", user_id="alice", memories=[entry]))
-    hits = asyncio.run(svc.search_memory(app_name="trailcraft", user_id="alice", query="rail departures"))
+    hits = asyncio.run(
+        svc.search_memory(app_name="trailcraft", user_id="alice", query="rail departures")
+    )
     assert hits.memories == []
 
 

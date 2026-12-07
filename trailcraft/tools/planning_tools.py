@@ -71,7 +71,9 @@ def calculate_trip_budget_and_carbon(
         return err(error_code="INVALID_TRAVELERS", message="travelers must be between 1 and 8.")
     tier = meal_tier.strip().lower()
     if tier not in _VALID_TIERS:
-        return err(error_code="INVALID_MEAL_TIER", message=f"meal_tier must be one of {_VALID_TIERS}.")
+        return err(
+            error_code="INVALID_MEAL_TIER", message=f"meal_tier must be one of {_VALID_TIERS}."
+        )
     if max_budget_usd <= 0:
         return err(error_code="INVALID_BUDGET", message="max_budget_usd must be positive.")
 
@@ -118,7 +120,9 @@ def calculate_trip_budget_and_carbon(
     transit_cost = round(route["round_trip_fare_per_traveler_usd"] * travelers, 2)
     lodging_cost = round(stay["nightly_rate_usd"] * nights * rooms_needed, 2)
     meals_cost = round(dest["meal_cost_per_day_usd"][tier] * days * travelers, 2)
-    activities_cost = round(sum(a["cost_per_person_usd"] for a in selected_activities) * travelers, 2)
+    activities_cost = round(
+        sum(a["cost_per_person_usd"] for a in selected_activities) * travelers, 2
+    )
     total_cost = round(transit_cost + lodging_cost + meals_cost + activities_cost, 2)
     headroom = round(max_budget_usd - total_cost, 2)
 
@@ -136,7 +140,7 @@ def calculate_trip_budget_and_carbon(
         "ev_carshare": 1,
         "regional_flight": -30,
     }.get(mode_key, 0)
-    eco_score = max(0, min(100, int(round(dest["base_eco_score"] * 0.8 + cert_bonus + mode_adjustment))))
+    eco_score = max(0, min(100, round(dest["base_eco_score"] * 0.8 + cert_bonus + mode_adjustment)))
 
     payload: dict[str, Any] = {
         "origin_city": origin_city.strip(),
@@ -309,26 +313,46 @@ def generate_packing_list(
     """
     season_key = season.strip().lower()
     if season_key not in ("spring", "summer", "autumn", "winter"):
-        return err(error_code="INVALID_SEASON", message="season must be spring, summer, autumn, or winter.")
+        return err(
+            error_code="INVALID_SEASON", message="season must be spring, summer, autumn, or winter."
+        )
     tags = set(normalize_tags(activity_tags))
 
     essentials = ["Digital transit pass & ID", "Compact daypack", "Phone charger & battery bank"]
     if prefer_low_waste:
-        essentials.extend(["Reusable insulated water bottle", "Collapsible coffee tumbler", "Foldable tote bag"])
+        essentials.extend(
+            ["Reusable insulated water bottle", "Collapsible coffee tumbler", "Foldable tote bag"]
+        )
 
     clothing_by_season = {
         "spring": ["Breathable base layers", "Light fleece mid-layer", "Comfortable walking shoes"],
-        "summer": ["Sun hat & polarized sunglasses", "Reef-safe sunscreen", "Lightweight breathable layers"],
-        "autumn": ["Merino or fleece mid-layer", "Warm evening beanie", "All-weather walking shoes"],
-        "winter": ["Insulated outer jacket", "Thermal base layers", "Warm gloves, scarf & wool socks"],
+        "summer": [
+            "Sun hat & polarized sunglasses",
+            "Reef-safe sunscreen",
+            "Lightweight breathable layers",
+        ],
+        "autumn": [
+            "Merino or fleece mid-layer",
+            "Warm evening beanie",
+            "All-weather walking shoes",
+        ],
+        "winter": [
+            "Insulated outer jacket",
+            "Thermal base layers",
+            "Warm gloves, scarf & wool socks",
+        ],
     }
     clothing = list(clothing_by_season[season_key])
     if rain_chance_pct >= 40:
-        clothing.extend(["Packable waterproof rain shell", "Water-resistant shoe layer / spare socks"])
+        clothing.extend(
+            ["Packable waterproof rain shell", "Water-resistant shoe layer / spare socks"]
+        )
 
     gear: list[str] = []
     if "hiking" in tags or "snowshoeing" in tags:
-        gear.extend(["Trail footwear with grip", "Compact first-aid pouch", "Offline trail map downloaded"])
+        gear.extend(
+            ["Trail footwear with grip", "Compact first-aid pouch", "Offline trail map downloaded"]
+        )
     if "kayaking" in tags or "beaches" in tags:
         gear.extend(["Quick-dry top & sandals", "5L dry bag for electronics"])
     if "cycling" in tags:

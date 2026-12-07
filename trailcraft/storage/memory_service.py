@@ -16,7 +16,7 @@ import math
 import re
 import sqlite3
 from collections.abc import Mapping, Sequence
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -108,7 +108,9 @@ class SqliteMemoryService(BaseMemoryService):
                 "CREATE INDEX IF NOT EXISTS idx_memories_scope ON memories (app_name, user_id, expires_at)"
             )
 
-    def _store_rows(self, rows: list[tuple[str, str, str | None, str, str, str, str, str, str]]) -> None:
+    def _store_rows(
+        self, rows: list[tuple[str, str, str | None, str, str, str, str, str, str]]
+    ) -> None:
         if not rows:
             return
         with self._connect() as conn:
@@ -134,7 +136,7 @@ class SqliteMemoryService(BaseMemoryService):
         events: Sequence[Event],
         custom_metadata: Mapping[str, object] | None = None,
     ) -> list[tuple[str, str, str | None, str, str, str, str, str, str]]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         expires = now + timedelta(days=self._ttl_days)
         rows: list[tuple[str, str, str | None, str, str, str, str, str, str]] = []
         base_meta = dict(custom_metadata or {})
@@ -145,7 +147,11 @@ class SqliteMemoryService(BaseMemoryService):
             redacted, _ = redact_pii(raw_text)
             trimmed = redacted[:1200]
             digest = hashlib.sha256(trimmed.lower().encode("utf-8")).hexdigest()
-            meta = {**base_meta, "session_id": session_id or "", "event_id": getattr(event, "id", "")}
+            meta = {
+                **base_meta,
+                "session_id": session_id or "",
+                "event_id": getattr(event, "id", ""),
+            }
             rows.append(
                 (
                     app_name,
@@ -199,7 +205,7 @@ class SqliteMemoryService(BaseMemoryService):
         custom_metadata: Mapping[str, object] | None = None,
     ) -> None:
         """Insert explicit MemoryEntry records directly."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         expires = now + timedelta(days=self._ttl_days)
         rows: list[tuple[str, str, str | None, str, str, str, str, str, str]] = []
         for entry in memories:
@@ -227,7 +233,7 @@ class SqliteMemoryService(BaseMemoryService):
         await asyncio.to_thread(self._store_rows, rows)
 
     def _query_sync(self, *, app_name: str, user_id: str, query: str) -> list[MemoryEntry]:
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         with self._connect() as conn:
             conn.execute("DELETE FROM memories WHERE expires_at <= ?", (now_iso,))
             records = conn.execute(

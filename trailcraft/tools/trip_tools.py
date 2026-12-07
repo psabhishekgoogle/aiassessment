@@ -139,7 +139,12 @@ def save_trip_record(
     """
     gate = check_tool_confirmation_policy(
         "save_trip_record",
-        {"title": title, "destination_id": destination_id, "total_cost_usd": total_cost_usd, "confirmed": confirmed},
+        {
+            "title": title,
+            "destination_id": destination_id,
+            "total_cost_usd": total_cost_usd,
+            "confirmed": confirmed,
+        },
     )
     if gate is not None:
         return gate

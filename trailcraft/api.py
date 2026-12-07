@@ -31,7 +31,9 @@ class A2ARpcRequest(BaseModel):
 def _extract_a2a_text(params: dict[str, Any]) -> str:
     message = params.get("message", {})
     parts = message.get("parts", [])
-    chunks = [str(p.get("text", "")).strip() for p in parts if isinstance(p, dict) and p.get("text")]
+    chunks = [
+        str(p.get("text", "")).strip() for p in parts if isinstance(p, dict) and p.get("text")
+    ]
     return " ".join(c for c in chunks if c)
 
 
@@ -90,7 +92,9 @@ def create_fastapi_app(
         registry = get_metrics_registry()
         if fmt == "json":
             return JSONResponse(registry.snapshot())
-        return PlainTextResponse(registry.render_prometheus(), media_type="text/plain; version=0.0.4")
+        return PlainTextResponse(
+            registry.render_prometheus(), media_type="text/plain; version=0.0.4"
+        )
 
     @api.post("/v1/chat", response_model=ChatResponse, tags=["agent"])
     async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
@@ -143,7 +147,11 @@ def create_fastapi_app(
     ) -> dict[str, Any]:
         rt = _get_runtime(request)
         records = rt.storage.trip_store.list_for_user(user_id=user_id, limit=limit)
-        return {"user_id": user_id, "count": len(records), "trips": [r.model_dump() for r in records]}
+        return {
+            "user_id": user_id,
+            "count": len(records),
+            "trips": [r.model_dump() for r in records],
+        }
 
     @api.get("/.well-known/agent-card.json", tags=["a2a"])
     @api.get("/.well-known/agent.json", tags=["a2a"])
@@ -163,7 +171,10 @@ def create_fastapi_app(
             return {
                 "jsonrpc": "2.0",
                 "id": rpc.id,
-                "error": {"code": -32602, "message": "Missing non-empty text part in params.message.parts."},
+                "error": {
+                    "code": -32602,
+                    "message": "Missing non-empty text part in params.message.parts.",
+                },
             }
         user_id = str(rpc.params.get("userId") or "a2a-client")
         session_id = rpc.params.get("contextId") or rpc.params.get("sessionId")

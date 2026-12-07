@@ -13,7 +13,6 @@ from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.genai import types
 from pydantic import PrivateAttr
-
 from trailcraft.agent import build_adk_app
 from trailcraft.config import Settings
 from trailcraft.runtime import TrailCraftRuntime, run_offline_demo
@@ -48,11 +47,18 @@ def test_adk_app_topology_and_compaction_wiring(isolated_settings: Settings) -> 
     assert adk_app.name == "trailcraft"
     assert len(adk_app.plugins) == 1
     assert adk_app.events_compaction_config is not None
-    assert adk_app.events_compaction_config.compaction_interval == isolated_settings.compaction_interval
+    assert (
+        adk_app.events_compaction_config.compaction_interval
+        == isolated_settings.compaction_interval
+    )
 
     root = adk_app.root_agent
     sub_by_name = {agent.name: agent for agent in root.sub_agents}
-    assert set(sub_by_name.keys()) == {"preference_agent", "trip_planning_pipeline", "saved_trips_agent"}
+    assert set(sub_by_name.keys()) == {
+        "preference_agent",
+        "trip_planning_pipeline",
+        "saved_trips_agent",
+    }
 
     pipeline = sub_by_name["trip_planning_pipeline"]
     assert isinstance(pipeline, SequentialAgent)
