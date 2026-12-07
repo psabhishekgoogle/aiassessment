@@ -1,0 +1,92 @@
+name: CD (Cloud Run via OIDC)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Build, Push & Deploy to Cloud Run
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'staging' }}
+    env:
+      REGION: ${{ vars.GCP_REGION || 'us-central1' }}
+      SERVICE_NAME: ${{ vars.CLOUD_RUN_SERVICE || 'trailcraft-agent' }}
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      IMAGE_TAG: ${{ github.sha }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate required repository variables
+        run: |
+          if [ -z "${PROJECT_ID}" ]; then
+            echo "Set GCP_PROJECT_ID, WIF_PROVIDER, and WIF_SERVICE_ACCOUNT in GitHub Environment settings before running CD."
+            exit 1
+          fi
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation (keyless OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker auth for Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - name: Build and push immutable container digest
+        run: |
+          IMAGE_URI="${REGION}-docker.pkg.dev/${PROJECT_ID}/${SERVICE_NAME}/app:${IMAGE_TAG}"
+          docker build -t "${IMAGE_URI}" .
+          docker push "${IMAGE_URI}"
+          echo "IMAGE_URI=${IMAGE_URI}" >> "${GITHUB_ENV}"
+
+      - name: Record current serving revision for rollback
+        run: |
+          PREV_REV=$(gcloud run services describe "${SERVICE_NAME}" \
+            --region "${REGION}" \
+            --format="value(status.latestReadyRevisionName)" 2>/dev/null || true)
+          echo "PREV_REV=${PREV_REV}" >> "${GITHUB_ENV}"
+
+      - name: Deploy new revision to Cloud Run
+        id: deploy_run
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE_NAME }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE_URI }}
+          no_traffic: false
+
+      - name: Authenticated smoke test (/healthz)
+        id: smoke
+        run: |
+          TOKEN=$(gcloud auth print-identity-token)
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${TOKEN}" \
+            "${{ steps.deploy_run.outputs.url }}/healthz"
+
+      - name: Roll back traffic if smoke test fails
+        if: failure() && env.PREV_REV != ''
+        run: |
+          echo "Smoke test failed; routing 100% traffic back to ${PREV_REV}"
+          gcloud run services update-traffic "${SERVICE_NAME}" \
+            --region "${REGION}" \
+            --to-revisions "${PREV_REV}=100"

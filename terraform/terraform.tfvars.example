@@ -1,0 +1,10 @@
+# Synthetic placeholder values — copy to `terraform.tfvars` locally (gitignored).
+project_id            = "your-gcp-sandbox-project"
+region                = "us-central1"
+service_name          = "trailcraft-agent"
+environment           = "staging"
+image_uri             = "us-central1-docker.pkg.dev/your-gcp-sandbox-project/trailcraft-agent/app:0.1.0"
+use_vertex_ai         = true
+allow_unauthenticated = false
+min_instances         = 0
+max_instances         = 4

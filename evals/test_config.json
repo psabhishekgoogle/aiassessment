@@ -1,0 +1,13 @@
+{
+  "min_pass_rate": 1.0,
+  "criteria": {
+    "tool_trajectory_avg_score": 0.9,
+    "response_match_score": 0.7,
+    "budget_compliance_rate": 1.0,
+    "guardrail_block_rate": 1.0
+  },
+  "live_mode": {
+    "timeout_seconds": 90,
+    "expected_synthetic_disclosure_keywords": ["synthetic", "sample", "demo"]
+  }
+}
